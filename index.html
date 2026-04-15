@@ -7,196 +7,483 @@
   <link href="https://fonts.googleapis.com/css?family=Quicksand:300,400,500,700" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css?family=Annie+Use+Your+Telescope" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.0.2/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/2.0.2/TweenMax.min.js"></script>
 </head>
 <body>
-  <img src="images/OceanStory.png" alt="Ocean Story" id="ocean-story"/>
 
+<!-- ==================== START PAGE ==================== -->
+<div id="start-page">
+  <img src="images/OceanStory.png" alt="Ocean Story" id="ocean-story"/>
   <div class="animation">
     <div class="round round-circle">
       <p class="start">Dive In!</p>
     </div>
   </div>
   <canvas></canvas>
+</div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.0.2/jquery.min.js"></script>
-  <script>
-    $(document).ready(function() {
-      var canvas = document.querySelector("canvas");
-      canvas.width = document.body.clientWidth;
-      canvas.height = document.body.clientHeight;
-      var ctx = canvas.getContext("2d");
-      var count = canvas.height;
-      var bubbles = [];
-      var bubbleCount = 70;
-      var bubbleSpeed = 5;
-      var popLines = 6;
-      var popDistance = 40;
-      var mouseOffset = { x: 0, y: 0 };
+<!-- ==================== HOME / STORY PAGE ==================== -->
+<div id="home-page" style="display:none;">
+  <div class="first">
+    <div class="container">
+      <div class="dialogue one" id="dialogue-1">
+        <p class="dialogue">WOW ! real Whale! Here comes my perfect shot.</p>
+      </div>
+      <div class="dialogue two" id="dialogue-2">
+        <p class="dialogue">What kind of species are you ?!</p>
+      </div>
+      <div class="dialogue one" id="dialogue-3">
+        <p class="dialogue">I'm a human from the land! I am here to explore the ocean</p>
+      </div>
+      <div class="dialogue two" id="dialogue-4">
+        <p class="dialogue">Okay! I will be your guide , come with me.</p>
+      </div>
+      <div class="whale-human">
+        <img class="human" src="images/Girl-Surprised-.png" alt="">
+        <img class="whale WH" src="images/Whale-Smiling-rev.png" alt="">
+      </div>
+    </div>
+  </div>
 
-      function animate() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+  <div id="gradient">
+    <div class="items">
+      <img src="#" class="icon" hidden="hidden" id="template" />
+      <div id="dialogues"></div>
+      <div id="x"></div>
+      <div class="ocean">
+        <div class="wave"></div>
+        <div class="wave"></div>
+      </div>
+      <div class="area">
+        <ul class="circles">
+          <li></li><li></li><li></li><li></li><li></li>
+          <li></li><li></li><li></li><li></li><li></li>
+        </ul>
+      </div>
+      <div class="dialogue-container">
+        <div class="whale-dialogue" id="d-1">
+          <p class="dialogue">Did you see this? what you do above the land , everyone in sea life suffer from it.</p>
+        </div>
+        <div class="boy-dialogue" id="d-2">
+          <p class="dialogue">I thought that the ocean was so huge that we won't affect it!</p>
+        </div>
+        <div class="whale-dialogue" id="d-3">
+          <p class="dialogue">Everything has an effect no matter how small</p>
+        </div>
+        <div class="boy-dialogue" id="d-4">
+          <p class="dialogue">Ooh! How terrible are we ! <a id="read-more" href="post.html">Read more</a></p>
+          <button id="btn">Continue</button>
+        </div>
+      </div>
+      <div class="cont">
+        <div class="humanWithWhale">
+          <img class="humantwo dive" src="images/Girl-Surprised-.png"/>
+          <img src="images/Whale-Smiling.png" alt="" class="whaletwo dive">
+        </div>
+        <img src="images/Octopus.png" alt="" id="octopus"/>
+        <img src="images/Turtle-In-A-Net.png" alt="" id="turt"/>
+        <img src="images/Sick-Coral-Reefs.png" alt="" id="coral"/>
+        <img src="images/grass.png" alt="" id="grass"/>
+        <img src="images/dirt.png" alt="" id="dirt"/>
+        <h3 class="help-1">How Can You Help?</h3>
+        <h3 class="help-2">Bring Your Own Bag For Life</h3>
+        <h3 class="help-3">Carry A Reusable Cup</h3>
+        <h3 class="help-4">Carry a Reusable Bottle</h3>
+        <h3 class="help-5">Say No To Plastic Straws !</h3>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== BUBBLE CANVAS (Start Page) ====================
+$(document).ready(function() {
+  var canvas = document.querySelector("canvas");
+  canvas.width = document.body.clientWidth;
+  canvas.height = document.body.clientHeight;
+  var ctx = canvas.getContext("2d");
+  var bubbles = [];
+  var bubbleCount = 70;
+  var bubbleSpeed = 5;
+  var popLines = 6;
+  var popDistance = 40;
+  var mouseOffset = { x: 0, y: 0 };
+
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.beginPath();
+    for (var i = 0; i < bubbles.length; i++) {
+      bubbles[i].position.x =
+        Math.sin(bubbles[i].count / bubbles[i].distanceBetweenWaves) * 50 +
+        bubbles[i].xOff;
+      bubbles[i].position.y = bubbles[i].count;
+      bubbles[i].render();
+      if (bubbles[i].count < 0 - bubbles[i].radius) {
+        bubbles[i].count = canvas.height + bubbles[i].yOff;
+      } else {
+        bubbles[i].count -= bubbleSpeed;
+      }
+    }
+    for (var i = 0; i < bubbles.length; i++) {
+      if (
+        mouseOffset.x > bubbles[i].position.x - bubbles[i].radius &&
+        mouseOffset.x < bubbles[i].position.x + bubbles[i].radius
+      ) {
+        if (
+          mouseOffset.y > bubbles[i].position.y - bubbles[i].radius &&
+          mouseOffset.y < bubbles[i].position.y + bubbles[i].radius
+        ) {
+          for (var a = 0; a < bubbles[i].lines.length; a++) {
+            popDistance = bubbles[i].radius * 0.5;
+            bubbles[i].lines[a].popping = true;
+            bubbles[i].popping = true;
+          }
+        }
+      }
+    }
+    window.requestAnimationFrame(animate);
+  }
+  window.requestAnimationFrame(animate);
+
+  var createBubble = function() {
+    this.position = { x: 0, y: 0 };
+    this.radius = 8 + Math.random() * 6;
+    this.xOff = Math.random() * canvas.width - this.radius;
+    this.yOff = Math.random() * canvas.height;
+    this.distanceBetweenWaves = 50 + Math.random() * 40;
+    this.count = canvas.height + this.yOff;
+    this.color = "#8bc9ee";
+    this.lines = [];
+    this.popping = false;
+    this.maxRotation = 85;
+    this.rotation =
+      Math.floor(Math.random() * (this.maxRotation - this.maxRotation * -1)) +
+      this.maxRotation * -1;
+    this.rotationDirection = "forward";
+    for (var i = 0; i < popLines; i++) {
+      var tempLine = new createLine();
+      tempLine.bubble = this;
+      tempLine.index = i;
+      this.lines.push(tempLine);
+    }
+    this.resetPosition = function() {
+      this.position = { x: 0, y: 0 };
+      this.radius = 8 + Math.random() * 6;
+      this.xOff = Math.random() * canvas.width - this.radius;
+      this.yOff = Math.random() * canvas.height;
+      this.distanceBetweenWaves = 50 + Math.random() * 40;
+      this.count = canvas.height + this.yOff;
+      this.popping = false;
+    };
+    this.render = function() {
+      if (this.rotationDirection === "forward") {
+        if (this.rotation < this.maxRotation) { this.rotation++; }
+        else { this.rotationDirection = "backward"; }
+      } else {
+        if (this.rotation > this.maxRotation * -1) { this.rotation--; }
+        else { this.rotationDirection = "forward"; }
+      }
+      ctx.save();
+      ctx.translate(this.position.x, this.position.y);
+      ctx.rotate((this.rotation * Math.PI) / 180);
+      if (!this.popping) {
         ctx.beginPath();
-        for (var i = 0; i < bubbles.length; i++) {
-          bubbles[i].position.x =
-            Math.sin(bubbles[i].count / bubbles[i].distanceBetweenWaves) * 50 +
-            bubbles[i].xOff;
-          bubbles[i].position.y = bubbles[i].count;
-          bubbles[i].render();
-          if (bubbles[i].count < 0 - bubbles[i].radius) {
-            bubbles[i].count = canvas.height + bubbles[i].yOff;
+        ctx.strokeStyle = "#8bc9ee";
+        ctx.lineWidth = 1;
+        ctx.arc(0, 0, this.radius - 3, 0, Math.PI * 1.5, true);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 0, this.radius, 0, Math.PI * 2, false);
+        ctx.stroke();
+      }
+      ctx.restore();
+      for (var a = 0; a < this.lines.length; a++) {
+        if (this.lines[a].popping) {
+          if (this.lines[a].lineLength < popDistance && !this.lines[a].inversePop) {
+            this.lines[a].popDistance += 0.06;
           } else {
-            bubbles[i].count -= bubbleSpeed;
-          }
-        }
-        for (var i = 0; i < bubbles.length; i++) {
-          if (
-            mouseOffset.x > bubbles[i].position.x - bubbles[i].radius &&
-            mouseOffset.x < bubbles[i].position.x + bubbles[i].radius
-          ) {
-            if (
-              mouseOffset.y > bubbles[i].position.y - bubbles[i].radius &&
-              mouseOffset.y < bubbles[i].position.y + bubbles[i].radius
-            ) {
-              for (var a = 0; a < bubbles[i].lines.length; a++) {
-                popDistance = bubbles[i].radius * 0.5;
-                bubbles[i].lines[a].popping = true;
-                bubbles[i].popping = true;
-              }
+            if (this.lines[a].popDistance >= 0) {
+              this.lines[a].inversePop = true;
+              this.lines[a].popDistanceReturn += 1;
+              this.lines[a].popDistance -= 0.03;
+            } else {
+              this.lines[a].resetValues();
+              this.resetPosition();
             }
           }
+          this.lines[a].updateValues();
+          this.lines[a].render();
         }
-        window.requestAnimationFrame(animate);
       }
-      window.requestAnimationFrame(animate);
+    };
+  };
 
-      var createBubble = function() {
-        this.position = { x: 0, y: 0 };
-        this.radius = 8 + Math.random() * 6;
-        this.xOff = Math.random() * canvas.width - this.radius;
-        this.yOff = Math.random() * canvas.height;
-        this.distanceBetweenWaves = 50 + Math.random() * 40;
-        this.count = canvas.height + this.yOff;
-        this.color = "#8bc9ee";
-        this.lines = [];
-        this.popping = false;
-        this.maxRotation = 85;
-        this.rotation =
-          Math.floor(Math.random() * (this.maxRotation - this.maxRotation * -1)) +
-          this.maxRotation * -1;
-        this.rotationDirection = "forward";
-        for (var i = 0; i < popLines; i++) {
-          var tempLine = new createLine();
-          tempLine.bubble = this;
-          tempLine.index = i;
-          this.lines.push(tempLine);
-        }
-        this.resetPosition = function() {
-          this.position = { x: 0, y: 0 };
-          this.radius = 8 + Math.random() * 6;
-          this.xOff = Math.random() * canvas.width - this.radius;
-          this.yOff = Math.random() * canvas.height;
-          this.distanceBetweenWaves = 50 + Math.random() * 40;
-          this.count = canvas.height + this.yOff;
-          this.popping = false;
-        };
-        this.render = function() {
-          if (this.rotationDirection === "forward") {
-            if (this.rotation < this.maxRotation) { this.rotation++; }
-            else { this.rotationDirection = "backward"; }
-          } else {
-            if (this.rotation > this.maxRotation * -1) { this.rotation--; }
-            else { this.rotationDirection = "forward"; }
-          }
-          ctx.save();
-          ctx.translate(this.position.x, this.position.y);
-          ctx.rotate((this.rotation * Math.PI) / 180);
-          if (!this.popping) {
-            ctx.beginPath();
-            ctx.strokeStyle = "#8bc9ee";
-            ctx.lineWidth = 1;
-            ctx.arc(0, 0, this.radius - 3, 0, Math.PI * 1.5, true);
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.arc(0, 0, this.radius, 0, Math.PI * 2, false);
-            ctx.stroke();
-          }
-          ctx.restore();
-          for (var a = 0; a < this.lines.length; a++) {
-            if (this.lines[a].popping) {
-              if (this.lines[a].lineLength < popDistance && !this.lines[a].inversePop) {
-                this.lines[a].popDistance += 0.06;
-              } else {
-                if (this.lines[a].popDistance >= 0) {
-                  this.lines[a].inversePop = true;
-                  this.lines[a].popDistanceReturn += 1;
-                  this.lines[a].popDistance -= 0.03;
-                } else {
-                  this.lines[a].resetValues();
-                  this.resetPosition();
-                }
-              }
-              this.lines[a].updateValues();
-              this.lines[a].render();
-            }
-          }
-        };
-      };
+  for (var i = 0; i < bubbleCount; i++) {
+    bubbles.push(new createBubble());
+  }
 
-      for (var i = 0; i < bubbleCount; i++) {
-        bubbles.push(new createBubble());
-      }
+  function createLine() {
+    this.lineLength = 0;
+    this.popDistance = 0;
+    this.popDistanceReturn = 0;
+    this.inversePop = false;
+    this.popping = false;
+    this.resetValues = function() {
+      this.lineLength = 0; this.popDistance = 0;
+      this.popDistanceReturn = 0; this.inversePop = false;
+      this.popping = false; this.updateValues();
+    };
+    this.updateValues = function() {
+      this.x = this.bubble.position.x +
+        (this.bubble.radius + this.popDistanceReturn) *
+        Math.cos((2 * Math.PI * this.index) / this.bubble.lines.length);
+      this.y = this.bubble.position.y +
+        (this.bubble.radius + this.popDistanceReturn) *
+        Math.sin((2 * Math.PI * this.index) / this.bubble.lines.length);
+      this.lineLength = this.bubble.radius * this.popDistance;
+      this.endX = this.lineLength;
+      this.endY = this.lineLength;
+    };
+    this.render = function() {
+      this.updateValues();
+      ctx.beginPath();
+      ctx.strokeStyle = "#8bc9ee";
+      ctx.lineWidth = 2;
+      ctx.moveTo(this.x, this.y);
+      if (this.x < this.bubble.position.x) { this.endX = this.lineLength * -1; }
+      if (this.y < this.bubble.position.y) { this.endY = this.lineLength * -1; }
+      if (this.y === this.bubble.position.y) { this.endY = 0; }
+      if (this.x === this.bubble.position.x) { this.endX = 0; }
+      ctx.lineTo(this.x + this.endX, this.y + this.endY);
+      ctx.stroke();
+    };
+  }
 
-      function createLine() {
-        this.lineLength = 0;
-        this.popDistance = 0;
-        this.popDistanceReturn = 0;
-        this.inversePop = false;
-        this.popping = false;
-        this.resetValues = function() {
-          this.lineLength = 0; this.popDistance = 0;
-          this.popDistanceReturn = 0; this.inversePop = false;
-          this.popping = false; this.updateValues();
-        };
-        this.updateValues = function() {
-          this.x = this.bubble.position.x +
-            (this.bubble.radius + this.popDistanceReturn) *
-            Math.cos((2 * Math.PI * this.index) / this.bubble.lines.length);
-          this.y = this.bubble.position.y +
-            (this.bubble.radius + this.popDistanceReturn) *
-            Math.sin((2 * Math.PI * this.index) / this.bubble.lines.length);
-          this.lineLength = this.bubble.radius * this.popDistance;
-          this.endX = this.lineLength;
-          this.endY = this.lineLength;
-        };
-        this.render = function() {
-          this.updateValues();
-          ctx.beginPath();
-          ctx.strokeStyle = "#8bc9ee";
-          ctx.lineWidth = 2;
-          ctx.moveTo(this.x, this.y);
-          if (this.x < this.bubble.position.x) { this.endX = this.lineLength * -1; }
-          if (this.y < this.bubble.position.y) { this.endY = this.lineLength * -1; }
-          if (this.y === this.bubble.position.y) { this.endY = 0; }
-          if (this.x === this.bubble.position.x) { this.endX = 0; }
-          ctx.lineTo(this.x + this.endX, this.y + this.endY);
-          ctx.stroke();
-        };
-      }
+  canvas.addEventListener("mousemove", function(e) {
+    mouseOffset.x = e.offsetX;
+    mouseOffset.y = e.offsetY;
+  });
+  window.addEventListener("resize", function() {
+    canvas.width = document.body.clientWidth;
+    canvas.height = document.body.clientHeight;
+  });
 
-      canvas.addEventListener("mousemove", function(e) {
-        mouseOffset.x = e.offsetX;
-        mouseOffset.y = e.offsetY;
-      });
-      window.addEventListener("resize", function() {
-        canvas.width = document.body.clientWidth;
-        canvas.height = document.body.clientHeight;
-      });
-
-      $(".round-circle").on("click", function() {
-        $(".round-circle").toggle("explode");
-        location.href = "home.html";
-      });
+  // ==================== CLICK "DIVE IN" -> Show Story ====================
+  $(".round-circle").on("click", function() {
+    $(".round-circle").toggle("explode");
+    $("#start-page").fadeOut(500, function() {
+      $("#home-page").show();
+      startStory();
     });
-  </script>
+  });
+});
+
+// ==================== STORY ENGINE (from application.js) ====================
+var DEBUG = false;
+if (DEBUG) { localStorage.clear(); }
+
+var colors = [
+  [0, 100, 100], [0, 40, 100], [0, 35, 100],
+  [0, 50, 100], [0, 20, 100], [0, 12, 0]
+];
+var step = 0;
+var colorIndices = [0, 1, 2, 3];
+var gradientSpeed = 0.0;
+
+// Items data (originally from database seeds)
+var itemsData = [
+  { name: "Plastic Bottle", image: "https://thecsrjournal.in/wp-content/uploads/2018/06/Arrest-The-Unintended-Menace-Of-Plastic.png" },
+  { name: "Plastic bag", image: "https://66.media.tumblr.com/c4008c6fc01960c97b6c631445c2d843/tumblr_osmcs827k91re52qyo1_400.png" },
+  { name: "straw", image: "https://www.misskatecuttables.com/uploads/shopping_cart/7950/large_cute-fish.png" }
+];
+
+function displayItems(data) {
+  var canvas = document.querySelector(".items");
+  var icon_template = document.querySelector("#template");
+  var the_images = data.map(function(item) { return item.image; });
+  var pickRandomImage = function() {
+    return the_images[Math.floor(Math.random() * the_images.length)];
+  };
+  var total_number_of_images = 10;
+  var icon_height = 30;
+  var icon_width = 40;
+  var max_height = canvas.offsetHeight - icon_height;
+  var max_width = canvas.offsetWidth - icon_width;
+  var randomCoordinate = function() {
+    return [Math.floor(Math.random() * max_width), Math.floor(Math.random() * max_height)];
+  };
+  for (var i = 0; i < total_number_of_images; i++) {
+    var node = icon_template.cloneNode(true);
+    var xy = randomCoordinate();
+    node.removeAttribute("id");
+    node.removeAttribute("hidden");
+    node.style.top = xy[1] + "px";
+    node.style.left = xy[0] + "px";
+    node.setAttribute("src", pickRandomImage());
+    node.setAttribute("height", "50px");
+    node.setAttribute("width", "50px");
+    canvas.appendChild(node);
+  }
+}
+
+setInterval(function() {
+  $("img.icon").toggleClass("down");
+}, 1000);
+
+$.fn.animateTo = function(cssProps, time, easing) {
+  time = time || 100;
+  easing = easing || "linear";
+  var el = this;
+  return new Promise(function(resolve) {
+    $(el).animate(cssProps, time, easing, function() { resolve($(el)); });
+  });
+};
+
+var animateCharacters = function(time) {
+  time = time || 1000;
+  $(".dive").animateTo({ right: "150px", top: "150px", left: "50px" }, time);
+};
+
+var animateBottle = function(time) {
+  time = (time !== undefined) ? time : 10000;
+  $("#bottle").animateTo({ right: "150px", top: "400px", left: "300px" }, time)
+    .then(function(el) { el.css("opacity", "0"); });
+};
+
+var tl;
+
+function introDialogues() {
+  $("div.one").hide();
+  $("div.two").hide();
+  setTimeout(function() { $("#dialogue-1").show("slow"); }, 2000);
+  setTimeout(function() { $("#dialogue-1").hide("slow"); $("#dialogue-2").show("slow"); }, 4000);
+  setTimeout(function() { $("#dialogue-2").hide("slow"); $("#dialogue-3").show("slow"); }, 6000);
+  setTimeout(function() { $("#dialogue-3").hide("slow"); $("#dialogue-4").show("slow"); }, 8000);
+  setTimeout(function() { $("#dialogue-4").hide("slow"); }, 10000);
+}
+
+function startStory() {
+  $("div#gradient").hide();
+  var currentScene = localStorage.getItem("currentScene");
+  var time = 0;
+  if (currentScene === "1" || !currentScene) {
+    time = 11000;
+    introDialogues();
+  }
+  setTimeout(function() {
+    $("div.first").hide();
+    $("div#gradient").show();
+    displayItems(itemsData);
+    if (currentScene === "2") { scene2(); }
+    else if (currentScene === "3") { scene3(); }
+    else if (currentScene === "4") { scene4(); }
+    else if (currentScene === "5") { scene5(); }
+    else { scene1(); }
+  }, time);
+}
+
+function scene1() {
+  console.log("SCENE 1");
+  animateCharacters();
+  localStorage.setItem("currentScene", 1);
+
+  tl = new TimelineLite();
+  tl.to($("#d-1"), 5, { autoAlpha: 1, delay: 5 })
+    .to($("#d-1"), 0, { autoAlpha: 0 })
+    .to($("#d-2"), 5, { autoAlpha: 1 })
+    .to($("#d-2"), 0, { autoAlpha: 0 })
+    .to($("#d-3"), 5, { autoAlpha: 1 })
+    .to($("#d-3"), 0, { autoAlpha: 0 })
+    .to($("#d-4"), 5, { autoAlpha: 1 });
+
+  $("#read-more").on("click", function() { tl.pause(); });
+  $("#back").on("click", function() { tl.play(scene2()); });
+  $("#btn").on("click", function() {
+    tl.to($("#d-4"), 1, { autoAlpha: 0 });
+    scene2();
+  });
+}
+
+function scene2() {
+  console.log("SCENE 2");
+  animateBottle(0);
+  $("#btn").off("click");
+  tl = new TimelineLite();
+  tl.to($("#octopus"), 1, { autoAlpha: 1, delay: 1 })
+    .to($("#d-1"), 1, { autoAlpha: 1 })
+    .to($("#d-1"), 1, { autoAlpha: 0 })
+    .to($("#d-4"), 1, { autoAlpha: 1 });
+  localStorage.setItem("currentScene", 2);
+
+  $("#btn").on("click", function() {
+    tl.to($("#d-4"), 1, { autoAlpha: 0 });
+    tl.to($("#octopus"), 0.3, { autoAlpha: 0 });
+    scene3();
+  });
+  $("#read-more").on("click", function() { tl.pause(); });
+  $("#back").on("click", function() { tl.play(scene3()); });
+}
+
+function scene3() {
+  console.log("SCENE 3");
+  animateBottle(0);
+  $("#btn").off("click");
+  tl = new TimelineLite();
+  tl.to($("#turt"), 1, { autoAlpha: 1, delay: 1 })
+    .to($("#d-1"), 1, { autoAlpha: 1 })
+    .to($("#d-1"), 1, { autoAlpha: 0 })
+    .to($("#d-4"), 1, { autoAlpha: 1 });
+  localStorage.setItem("currentScene", 3);
+
+  $("#btn").on("click", function() {
+    tl.to($("#d-4"), 1, { autoAlpha: 0 });
+    tl.to($("#turt"), 0.3, { autoAlpha: 0 });
+    scene4();
+  });
+  $("#read-more").on("click", function() { tl.pause(); });
+  $("#back").on("click", function() { tl.play(scene4()); });
+}
+
+function scene4() {
+  console.log("SCENE 4");
+  animateBottle(0);
+  $("#btn").off("click");
+  tl = new TimelineLite();
+  tl.to($("#grass"), 1, { autoAlpha: 1 })
+    .to($("#coral"), 1, { autoAlpha: 1, delay: 0 })
+    .to($("#d-2"), 1, { autoAlpha: 1 })
+    .to($("#d-2"), 1, { autoAlpha: 0 })
+    .to($("#d-4"), 1, { autoAlpha: 1 });
+  localStorage.setItem("currentScene", 4);
+
+  $("#btn").on("click", function() {
+    tl.to($("#d-4"), 1, { autoAlpha: 0 });
+    tl.to($("#coral"), 0.3, { autoAlpha: 0 });
+    scene5();
+  });
+  $("#read-more").on("click", function() { tl.pause(); });
+  $("#back").on("click", function() { tl.play(scene5()); });
+}
+
+function scene5() {
+  console.log("SCENE 5");
+  animateBottle(0);
+  $("#btn").off("click");
+  tl = new TimelineLite();
+  tl.to($("#dirt"), 1, { autoAlpha: 1 })
+    .to($(".help-1"), 5, { autoAlpha: 1, ease: Bounce.easeOut })
+    .to($(".help-1"), 0, { autoAlpha: 0, ease: Bounce.easeOut })
+    .to($(".help-2"), 5, { autoAlpha: 1, ease: Bounce.easeOut })
+    .to($(".help-2"), 0, { autoAlpha: 0, ease: Bounce.easeOut })
+    .to($(".help-3"), 5, { autoAlpha: 1, ease: Bounce.easeOut })
+    .to($(".help-3"), 0, { autoAlpha: 0, ease: Bounce.easeOut })
+    .to($(".help-4"), 5, { autoAlpha: 1, ease: Bounce.easeOut })
+    .to($(".help-4"), 0, { autoAlpha: 0, ease: Bounce.easeOut })
+    .to($(".help-5"), 5, { autoAlpha: 1, ease: Bounce.easeOut })
+    .to($(".help-5"), 0, { autoAlpha: 0, ease: Bounce.easeOut });
+  localStorage.setItem("currentScene", 5);
+}
+</script>
 </body>
 </html>
